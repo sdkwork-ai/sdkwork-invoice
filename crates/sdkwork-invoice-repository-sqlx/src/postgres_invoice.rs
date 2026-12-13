@@ -213,9 +213,9 @@ impl PostgresCommerceInvoiceStore {
             .map(str::trim)
             .filter(|value| !value.is_empty())
             .unwrap_or("0");
-        let invoice_id = format!("invoice-{now}");
-        let title_id = format!("title-{now}");
-        let item_id = format!("invoice-item-{now}");
+        let invoice_id = crate::entity_identity::next_snowflake_id();
+        let title_id = crate::entity_identity::next_snowflake_id();
+        let item_id = crate::entity_identity::next_snowflake_id();
         let order_id = format!("manual-{invoice_id}");
         let payment_id = format!("manual-payment-{invoice_id}");
 
