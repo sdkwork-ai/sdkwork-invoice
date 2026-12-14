@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.client-env-materialization",
+  "application": "sdkwork-invoice",
+  "command": "pnpm workflow:materialize-client-env",
+  "deploymentConfig": "sdkwork.deployment.config.json",
+  "sourceIdentity": {
+    "deploymentProfileKeys": [
+      "SDKWORK_DEPLOYMENT_PROFILE",
+      "SDKWORK_INVOICE_DEPLOYMENT_PROFILE"
+    ],
+    "environmentKeys": [
+      "SDKWORK_ENVIRONMENT",
+      "SDKWORK_INVOICE_ENVIRONMENT"
+    ],
+    "profileIdKeys": [
+      "SDKWORK_PROFILE_ID",
+      "SDKWORK_INVOICE_PROFILE_ID"
+    ]
+  },
+  "profiles": [
+    "standalone.development",
+    "standalone.test",
+    "standalone.staging",
+    "standalone.production",
+    "cloud.development",
+    "cloud.test",
+    "cloud.staging",
+    "cloud.production",
+    "standalone.demo",
+    "cloud.demo"
+  ],
+  "surfaces": [
+    {
+      "id": "sdkwork-invoice",
+      "root": ".",
+      "format": "none",
+      "runtimeTarget": "server",
+      "identityPrefixes": [
+        "SDKWORK_INVOICE"
+      ],
+      "includePrefixes": [
+        "SDKWORK_INVOICE_"
+      ],
+      "bindings": {}
+    }
+  ]
+}
