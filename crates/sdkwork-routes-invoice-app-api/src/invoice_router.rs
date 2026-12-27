@@ -271,7 +271,7 @@ async fn fetch_invoices(
     };
     let query = match InvoiceListQuery::new(
         &subject.tenant_id,
-        subject.organization_id.as_deref(),
+        &subject.organization_id,
         &subject.user_id,
         params.status.as_deref(),
         params.page,
@@ -298,7 +298,7 @@ async fn fetch_invoice(
     };
     let query = match InvoiceDetailQuery::new(
         &subject.tenant_id,
-        subject.organization_id.as_deref(),
+        &subject.organization_id,
         &subject.user_id,
         &invoice_id,
     ) {
@@ -323,7 +323,7 @@ async fn fetch_invoice_statistics(
     };
     let query = match InvoiceListQuery::new(
         &subject.tenant_id,
-        subject.organization_id.as_deref(),
+        &subject.organization_id,
         &subject.user_id,
         None,
         None,
@@ -358,7 +358,7 @@ async fn fetch_invoice_items(
     };
     let query = match InvoiceItemListQuery::new(
         &subject.tenant_id,
-        subject.organization_id.as_deref(),
+        &subject.organization_id,
         &subject.user_id,
         &invoice_id,
         params.page,
@@ -399,7 +399,7 @@ async fn create_invoice(
         .unwrap_or_else(|| "0.00".to_owned());
     let command = match CreateOwnerInvoiceCommand::new(
         &subject.tenant_id,
-        subject.organization_id.as_deref(),
+        &subject.organization_id,
         &subject.user_id,
         &body.title,
         body.title_type.as_deref().unwrap_or("personal"),
@@ -442,7 +442,7 @@ async fn submit_invoice(
         };
     let command = match SubmitOwnerInvoiceCommand::new(
         &subject.tenant_id,
-        subject.organization_id.as_deref(),
+        &subject.organization_id,
         &subject.user_id,
         &invoice_id,
     ) {
@@ -490,7 +490,7 @@ async fn cancel_invoice(
     let cancel_reason = cancel_body.and_then(|body| body.cancel_reason);
     let command = match CancelOwnerInvoiceCommand::new(
         &subject.tenant_id,
-        subject.organization_id.as_deref(),
+        &subject.organization_id,
         &subject.user_id,
         &invoice_id,
         cancel_reason.as_deref(),
@@ -530,7 +530,7 @@ async fn update_invoice(
         };
     let command = match UpdateOwnerInvoiceCommand::new(
         &subject.tenant_id,
-        subject.organization_id.as_deref(),
+        &subject.organization_id,
         &subject.user_id,
         &invoice_id,
         body.title.as_deref(),

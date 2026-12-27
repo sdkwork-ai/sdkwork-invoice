@@ -18,7 +18,7 @@ pub struct PostgresCommerceInvoiceStore {
 struct InvoiceRow {
     id: String,
     tenant_id: String,
-    organization_id: Option<String>,
+    organization_id: String,
     owner_user_id: String,
     order_id: String,
     payment_id: String,
@@ -57,7 +57,7 @@ impl PostgresCommerceInvoiceStore {
             "#,
         )
         .bind(&query.tenant_id)
-        .bind(concrete_organization_scope(query.organization_id.as_deref()))
+        .bind(&query.organization_id)
         .bind(&query.owner_user_id)
         .bind(query.status.as_deref())
         .bind(query.limit())
@@ -94,7 +94,7 @@ impl PostgresCommerceInvoiceStore {
             "#,
         )
         .bind(&query.tenant_id)
-        .bind(concrete_organization_scope(query.organization_id.as_deref()))
+        .bind(&query.organization_id)
         .bind(&query.owner_user_id)
         .bind(&query.invoice_id)
         .fetch_optional(&self.pool)
@@ -132,7 +132,7 @@ impl PostgresCommerceInvoiceStore {
             "#,
         )
         .bind(&query.tenant_id)
-        .bind(concrete_organization_scope(query.organization_id.as_deref()))
+        .bind(&query.organization_id)
         .bind(&query.owner_user_id)
         .fetch_one(&self.pool)
         .await
@@ -162,7 +162,7 @@ impl PostgresCommerceInvoiceStore {
             "#,
         )
         .bind(&query.tenant_id)
-        .bind(concrete_organization_scope(query.organization_id.as_deref()))
+        .bind(&query.organization_id)
         .bind(&query.owner_user_id)
         .bind(&query.invoice_id)
         .fetch_one(&self.pool)
@@ -184,7 +184,7 @@ impl PostgresCommerceInvoiceStore {
             "#,
         )
         .bind(&query.tenant_id)
-        .bind(concrete_organization_scope(query.organization_id.as_deref()))
+        .bind(&query.organization_id)
         .bind(&query.owner_user_id)
         .bind(&query.invoice_id)
         .bind(query.page_size)
@@ -206,13 +206,9 @@ impl PostgresCommerceInvoiceStore {
         let now = invoice_command_timestamp();
         // Platform invoices persist the sentinel organization scope (`"0"`) so
         // that personal-login (no-org) sessions never write NULL into the
-        // NOT NULL `organization_id` column (DATABASE_SPEC DB090).
-        let organization_id = command
-            .organization_id
-            .as_deref()
-            .map(str::trim)
-            .filter(|value| !value.is_empty())
-            .unwrap_or("0");
+        // NOT NULL `organization_id` column (DATABASE_SPEC DB090). The value
+        // comes from the verified request scope, never from a request field.
+        let organization_id = command.organization_id.as_str();
         let invoice_id = crate::entity_identity::next_snowflake_id();
         let title_id = crate::entity_identity::next_snowflake_id();
         let item_id = crate::entity_identity::next_snowflake_id();
@@ -288,7 +284,7 @@ impl PostgresCommerceInvoiceStore {
 
         let query = InvoiceDetailQuery::new(
             &command.tenant_id,
-            command.organization_id.as_deref(),
+            &command.organization_id,
             &command.owner_user_id,
             &invoice_id,
         )?;
@@ -315,7 +311,7 @@ impl PostgresCommerceInvoiceStore {
         )
         .bind(&now)
         .bind(&command.tenant_id)
-        .bind(concrete_organization_scope(command.organization_id.as_deref()))
+        .bind(&command.organization_id)
         .bind(&command.owner_user_id)
         .bind(&command.invoice_id)
         .execute(&self.pool)
@@ -330,7 +326,7 @@ impl PostgresCommerceInvoiceStore {
 
         let query = InvoiceDetailQuery::new(
             &command.tenant_id,
-            command.organization_id.as_deref(),
+            &command.organization_id,
             &command.owner_user_id,
             &command.invoice_id,
         )?;
@@ -357,7 +353,7 @@ impl PostgresCommerceInvoiceStore {
         )
         .bind(&now)
         .bind(&command.tenant_id)
-        .bind(concrete_organization_scope(command.organization_id.as_deref()))
+        .bind(&command.organization_id)
         .bind(&command.owner_user_id)
         .bind(&command.invoice_id)
         .execute(&self.pool)
@@ -380,7 +376,7 @@ impl PostgresCommerceInvoiceStore {
     ) -> Result<InvoiceRecord, CommerceServiceError> {
         let query = InvoiceDetailQuery::new(
             &command.tenant_id,
-            command.organization_id.as_deref(),
+            &command.organization_id,
             &command.owner_user_id,
             &command.invoice_id,
         )?;
@@ -464,7 +460,7 @@ async fn count_invoices(
         "#,
     )
     .bind(&query.tenant_id)
-    .bind(concrete_organization_scope(query.organization_id.as_deref()))
+    .bind(&query.organization_id)
     .bind(&query.owner_user_id)
     .bind(query.status.as_deref())
     .fetch_one(pool)
@@ -537,7 +533,7 @@ fn invoice_from_row(
     InvoiceRecord::new(
         &row.id,
         &row.tenant_id,
-        row.organization_id.as_deref(),
+        &row.organization_id,
         &row.owner_user_id,
         &row.order_id,
         &row.payment_id,
@@ -557,7 +553,7 @@ fn map_invoice_row(row: &sqlx::postgres::PgRow) -> InvoiceRow {
     InvoiceRow {
         id: string_cell(row, "id"),
         tenant_id: string_cell(row, "tenant_id"),
-        organization_id: optional_string_cell(row, "organization_id"),
+        organization_id: string_cell(row, "organization_id"),
         owner_user_id: string_cell(row, "owner_user_id"),
         order_id: string_cell(row, "order_id"),
         payment_id: string_cell(row, "payment_id"),
@@ -582,13 +578,6 @@ fn optional_string_cell(row: &sqlx::postgres::PgRow, name: &str) -> Option<Strin
         .flatten()
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
-}
-
-fn concrete_organization_scope(value: Option<&str>) -> &str {
-    value
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .unwrap_or("0")
 }
 
 fn invoice_command_timestamp() -> String {

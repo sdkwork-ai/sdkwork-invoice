@@ -4,7 +4,7 @@ pub use owner_commands::*;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct InvoiceListQuery {
-    pub organization_id: Option<String>,
+    pub organization_id: String,
     pub owner_user_id: String,
     pub page: Option<i64>,
     pub page_size: Option<i64>,
@@ -15,7 +15,7 @@ pub struct InvoiceListQuery {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct InvoiceDetailQuery {
     pub invoice_id: String,
-    pub organization_id: Option<String>,
+    pub organization_id: String,
     pub owner_user_id: String,
     pub tenant_id: String,
 }
@@ -23,7 +23,7 @@ pub struct InvoiceDetailQuery {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct InvoiceItemListQuery {
     pub invoice_id: String,
-    pub organization_id: Option<String>,
+    pub organization_id: String,
     pub owner_user_id: String,
     pub page: i64,
     pub page_size: i64,
@@ -33,7 +33,7 @@ pub struct InvoiceItemListQuery {
 impl InvoiceListQuery {
     pub fn new(
         tenant_id: &str,
-        organization_id: Option<&str>,
+        organization_id: &str,
         owner_user_id: &str,
         status: Option<&str>,
         page: Option<i64>,
@@ -42,7 +42,7 @@ impl InvoiceListQuery {
         validate_page(page)?;
         validate_page_size(page_size)?;
         Ok(Self {
-            organization_id: optional_text(organization_id),
+            organization_id: required_text("organization_id", organization_id)?,
             owner_user_id: required_text("owner_user_id", owner_user_id)?,
             page,
             page_size,
@@ -67,13 +67,13 @@ impl InvoiceListQuery {
 impl InvoiceDetailQuery {
     pub fn new(
         tenant_id: &str,
-        organization_id: Option<&str>,
+        organization_id: &str,
         owner_user_id: &str,
         invoice_id: &str,
     ) -> Result<Self, sdkwork_contract_service::CommerceServiceError> {
         Ok(Self {
             invoice_id: required_text("invoice_id", invoice_id)?,
-            organization_id: optional_text(organization_id),
+            organization_id: required_text("organization_id", organization_id)?,
             owner_user_id: required_text("owner_user_id", owner_user_id)?,
             tenant_id: required_text("tenant_id", tenant_id)?,
         })
@@ -83,7 +83,7 @@ impl InvoiceDetailQuery {
 impl InvoiceItemListQuery {
     pub fn new(
         tenant_id: &str,
-        organization_id: Option<&str>,
+        organization_id: &str,
         owner_user_id: &str,
         invoice_id: &str,
         page: Option<i64>,
@@ -93,7 +93,7 @@ impl InvoiceItemListQuery {
         validate_page_size(page_size)?;
         Ok(Self {
             invoice_id: required_text("invoice_id", invoice_id)?,
-            organization_id: optional_text(organization_id),
+            organization_id: required_text("organization_id", organization_id)?,
             owner_user_id: required_text("owner_user_id", owner_user_id)?,
             page: page.unwrap_or(1),
             page_size: page_size.unwrap_or(20),
@@ -153,7 +153,7 @@ mod tests {
     fn invoice_item_query_validates_page_bounds_and_offset() {
         assert!(InvoiceItemListQuery::new(
             "tenant-1",
-            None,
+            "0",
             "user-1",
             "invoice-1",
             Some(0),
@@ -162,7 +162,7 @@ mod tests {
         .is_err());
         assert!(InvoiceItemListQuery::new(
             "tenant-1",
-            None,
+            "0",
             "user-1",
             "invoice-1",
             Some(1),
@@ -171,7 +171,7 @@ mod tests {
         .is_err());
         assert!(InvoiceItemListQuery::new(
             "tenant-1",
-            None,
+            "0",
             "user-1",
             "invoice-1",
             Some(1),
@@ -180,8 +180,9 @@ mod tests {
         .is_err());
 
         let query =
-            InvoiceItemListQuery::new("tenant-1", None, "user-1", "invoice-1", Some(2), Some(2))
+            InvoiceItemListQuery::new("tenant-1", "0", "user-1", "invoice-1", Some(2), Some(2))
                 .expect("valid item list query");
         assert_eq!(query.offset(), 2);
+        assert!(InvoiceItemListQuery::new("tenant-1", " ", "user-1", "invoice-1", None, None).is_err());
     }
 }

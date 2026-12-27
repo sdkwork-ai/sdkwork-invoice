@@ -54,7 +54,7 @@ pub struct InvoiceItemRecord {
 pub struct InvoiceRecord {
     pub id: String,
     pub tenant_id: String,
-    pub organization_id: Option<String>,
+    pub organization_id: String,
     pub owner_user_id: String,
     pub order_id: String,
     pub payment_id: String,
@@ -186,7 +186,7 @@ impl InvoiceRecord {
     pub fn new(
         id: &str,
         tenant_id: &str,
-        organization_id: Option<&str>,
+        organization_id: &str,
         owner_user_id: &str,
         order_id: &str,
         payment_id: &str,
@@ -202,6 +202,7 @@ impl InvoiceRecord {
     ) -> Result<Self, CommerceServiceError> {
         require_non_empty_service("id", id)?;
         require_non_empty_service("tenant_id", tenant_id)?;
+        require_non_empty_service("organization_id", organization_id)?;
         require_non_empty_service("owner_user_id", owner_user_id)?;
         require_non_empty_service("order_id", order_id)?;
         require_non_empty_service("payment_id", payment_id)?;
@@ -214,7 +215,7 @@ impl InvoiceRecord {
         Ok(Self {
             id: id.to_string(),
             tenant_id: tenant_id.to_string(),
-            organization_id: normalize_optional_text(organization_id),
+            organization_id: organization_id.to_string(),
             owner_user_id: owner_user_id.to_string(),
             order_id: order_id.to_string(),
             payment_id: payment_id.to_string(),
@@ -425,7 +426,7 @@ mod tests {
         let invoice = InvoiceRecord::new(
             "invoice-1",
             "100001",
-            Some("0"),
+            "0",
             "user-1",
             "order-1",
             "payment-1",
