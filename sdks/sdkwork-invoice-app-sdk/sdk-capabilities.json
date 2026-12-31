@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.sdk.capabilities",
+  "templateVersion": "1",
+  "sourceFingerprint": "sha256:7d4d5c18acd4dcf027b57a14ceca9d660a22035e3c42b8be26c13bb3d3f63244",
+  "generatedBy": "sdkwork-specs/tools/sync-sdk-docs.mjs",
+  "sdkFamily": "sdkwork-invoice-app-sdk",
+  "sdkName": "sdkwork-invoice-app-sdk",
+  "title": "SDKWork Invoice App API SDK",
+  "sdkOwner": "sdkwork-invoice",
+  "apiAuthority": "sdkwork-invoice-app-api",
+  "apiPrefix": "/app/v3/api",
+  "surface": "app-api",
+  "protocol": "http-openapi",
+  "authModes": [
+    "dual-token"
+  ],
+  "primaryClient": "SdkworkAppClient",
+  "packageName": "@sdkwork/invoice-app-sdk",
+  "languages": [
+    {
+      "language": "typescript",
+      "packageName": "@sdkwork/invoice-app-sdk",
+      "transportPackageName": "sdkwork-invoice-app-sdk-generated-typescript",
+      "workspace": "sdkwork-invoice-app-sdk-typescript",
+      "generatedOutput": "sdkwork-invoice-app-sdk-typescript/generated/server-openapi",
+      "generatedReadme": "sdkwork-invoice-app-sdk-typescript/generated/server-openapi/README.md",
+      "install": "npm install @sdkwork/invoice-app-sdk",
+      "status": "materialized",
+      "version": "0.1.0"
+    }
+  ],
+  "resources": [
+    {
+      "name": "invoices",
+      "tag": "invoices",
+      "operations": [
+        {
+          "operationId": "list",
+          "callPath": "invoices.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/invoices",
+          "auth": "dual-token",
+          "summary": "List invoices owned by the current user."
+        },
+        {
+          "operationId": "create",
+          "callPath": "invoices.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/invoices",
+          "auth": "dual-token",
+          "summary": "Create an invoice draft."
+        },
+        {
+          "operationId": "retrieve",
+          "callPath": "invoices.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/invoices/{invoiceId}",
+          "auth": "dual-token",
+          "summary": "Retrieve an invoice owned by the current user."
+        },
+        {
+          "operationId": "update",
+          "callPath": "invoices.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/app/v3/api/invoices/{invoiceId}",
+          "auth": "dual-token",
+          "summary": "Update an invoice draft."
+        }
+      ]
+    },
+    {
+      "name": "invoices.cancellations",
+      "tag": "invoices",
+      "operations": [
+        {
+          "operationId": "cancellations.create",
+          "callPath": "invoices.cancellations.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/invoices/{invoiceId}/cancellations",
+          "auth": "dual-token",
+          "summary": "Cancel an invoice."
+        }
+      ]
+    },
+    {
+      "name": "invoices.items",
+      "tag": "invoices",
+      "operations": [
+        {
+          "operationId": "items.list",
+          "callPath": "invoices.items.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/invoices/{invoiceId}/items",
+          "auth": "dual-token",
+          "summary": "List items for an invoice owned by the current user."
+        }
+      ]
+    },
+    {
+      "name": "invoices.mine",
+      "tag": "invoices",
+      "operations": [
+        {
+          "operationId": "mine.list",
+          "callPath": "invoices.mine.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/invoices/mine",
+          "auth": "dual-token",
+          "summary": "List invoices owned by the current user."
+        }
+      ]
+    },
+    {
+      "name": "invoices.statistics",
+      "tag": "invoices",
+      "operations": [
+        {
+          "operationId": "statistics.retrieve",
+          "callPath": "invoices.statistics.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/invoices/statistics",
+          "auth": "dual-token",
+          "summary": "Retrieve aggregate invoice statistics for the current user."
+        }
+      ]
+    },
+    {
+      "name": "invoices.submissions",
+      "tag": "invoices",
+      "operations": [
+        {
+          "operationId": "submissions.create",
+          "callPath": "invoices.submissions.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/invoices/{invoiceId}/submissions",
+          "auth": "dual-token",
+          "summary": "Submit an invoice draft."
+        }
+      ]
+    }
+  ],
+  "dependencies": [],
+  "docs": {
+    "readme": "README.md",
+    "agents": "AGENTS.md",
+    "capabilities": "sdk-capabilities.json",
+    "skill": "skills/invoice-app-sdk-integration/SKILL.md",
+    "repoIndex": "sdks/README.md",
+    "generatedReadmes": [
+      "sdkwork-invoice-app-sdk-typescript/generated/server-openapi/README.md"
+    ]
+  },
+  "regenerate": {
+    "generate": null,
+    "syncDocs": "node ../sdkwork-specs/tools/sync-sdk-docs.mjs --repo .",
+    "checkDocs": "node ../sdkwork-specs/tools/check-sdk-docs-standard.mjs --repo .",
+    "verify": [
+      "node ../sdkwork-specs/tools/check-sdk-standard.mjs --workspace ."
+    ]
+  },
+  "constraints": [
+    "no-raw-http-for-missing-methods",
+    "no-generated-output-edits",
+    "no-local-dto-forks",
+    "no-manual-auth-headers",
+    "no-tenant-selector-parameters",
+    "no-client-generated-trace-id",
+    "no-dependency-api-regeneration",
+    "no-backend-sdk-outside-backend-admin",
+    "no-hardcoded-credentials"
+  ]
+}
